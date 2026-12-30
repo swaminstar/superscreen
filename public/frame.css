@@ -49,7 +49,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .view { position: absolute; inset: 0; padding: 34px 44px 38px; opacity: 0; pointer-events: none; transition: opacity .35s var(--ease); }
 .view.is-on { opacity: 1; pointer-events: auto; }
 .view--bleed { padding: 0; background: #000; }
-#view-calendar { background: var(--paper); }
+#view-calendar, #view-budget { background: var(--paper); }
 .cal-frame { width: 100%; height: 100%; border: 0; display: block; }
 
 /* ── today grid ───────────────────────── */
