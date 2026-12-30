@@ -5,6 +5,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const MIN = 60000;
 const IDLE_TO_PHOTOS = 3 * MIN;   // Today → photo slideshow after this long untouched
 const IDLE_TO_TODAY = 1 * MIN;    // any other view → Today
+const IDLE_CALENDAR = 5 * MIN;    // the Calendar tab is read slowly, so it waits longer
 const NIGHT = { from: 21.5, to: 6 }; // 9:30 PM – 6 AM
 
 let S = null;           // last /api/state
@@ -369,12 +370,24 @@ function renderNight() {
     <div class="serif">${first ? `First up: ${esc(first.title)} at ${hm(new Date(first.start))} ${ampm(new Date(first.start))}` : `Goodnight, ${esc(S.household || 'everyone')}.`}</div>`;
 }
 
+// ── Calendar tab: the household calendar site in a frame, loaded the first time it's opened ──
+function showCalendar() {
+  const el = $('#view-calendar');
+  if (!el.firstChild && S?.calendarUrl) el.innerHTML = `<iframe class="cal-frame" src="${esc(S.calendarUrl)}" title="Family calendar"></iframe>`;
+}
+// touches inside the frame don't reach this page, so the calendar site tells us someone is using it
+addEventListener('message', (ev) => {
+  if (!S?.calendarUrl || ev.origin !== new URL(S.calendarUrl).origin || ev.data !== 'calendar-active') return;
+  lastTouch = Date.now();
+});
+
 // ── navigation + render ─────────────────────────────────
 function go(v) {
   view = v;
   document.querySelectorAll('.view').forEach((el) => el.classList.toggle('is-on', el.id === `view-${v}`));
   document.querySelectorAll('.rail-btn[data-go]').forEach((b) => b.classList.toggle('is-on', b.dataset.go === v));
   clearInterval(photoTimer);
+  if (v === 'calendar') showCalendar();
   if (v === 'photos') { showNextPhoto(); photoTimer = setInterval(showNextPhoto, 15000); }
   render();
 }
@@ -543,6 +556,7 @@ function tick() {
   const idle = Date.now() - lastTouch;
   if (view === 'today' && idle > IDLE_TO_PHOTOS && (S?.photos || []).length && !isNight()) go('photos');
   else if (view === 'week' && idle > IDLE_TO_TODAY) go('today');
+  else if (view === 'calendar' && idle > IDLE_CALENDAR) go('today');
   else if ($('#sheet').classList.contains('is-on') && idle > IDLE_TO_TODAY) closeSheet();
   else render();
 }

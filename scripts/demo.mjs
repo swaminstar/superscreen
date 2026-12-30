@@ -62,7 +62,7 @@ if (process.argv.includes('--live-weather')) {
 }
 
 const state = () => ({
-  version: 'dev', today: todayInTz(), tz: cfg.TZ, place: cfg.HOME.name, household: cfg.HOUSEHOLD,
+  version: 'dev', today: todayInTz(), tz: cfg.TZ, place: cfg.HOME.name, household: cfg.HOUSEHOLD, calendarUrl: cfg.CALENDAR_SITE,
   people: cfg.PEOPLE, family: cfg.FAMILY, events: laneEvents(byCal, lanes),
   calendars: { configured: 1, errors: [] }, weather, items, usuals: cfg.USUALS, chores: cfg.CHORES,
   joke: { setup: 'What do you call a dinosaur that is sleeping?', punchline: 'A dino-snore!', emoji: '🦕' },

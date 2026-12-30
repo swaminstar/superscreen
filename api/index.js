@@ -8,7 +8,7 @@ import { loadAlbum } from '../lib/photos.js';
 import { postNote, activeNotes, dismissNote } from '../lib/notes.js';
 import { upcomingBirthdays, saveBirthdays, allBirthdays, deleteBirthday } from '../lib/birthdays.js';
 import { listItems, addItem, toggleItem, deleteItem, clearChecked, useTodoist } from '../lib/lists.js';
-import { PEOPLE, FAMILY, COUNTDOWNS, USUALS, CHORES, TZ, HOME, HOUSEHOLD } from '../lib/config.js';
+import { PEOPLE, FAMILY, COUNTDOWNS, USUALS, CHORES, TZ, HOME, HOUSEHOLD, CALENDAR_SITE } from '../lib/config.js';
 
 const MIN = 60000;
 const VERSION = process.env.VERCEL_GIT_COMMIT_SHA || process.env.VERCEL_DEPLOYMENT_ID || 'dev';
@@ -47,7 +47,7 @@ async function state() {
     settle(activeNotes(), { digest: null, reminders: [] }),
   ]);
   return {
-    version: VERSION, today, tz: TZ, place: HOME.name, household: HOUSEHOLD,
+    version: VERSION, today, tz: TZ, place: HOME.name, household: HOUSEHOLD, calendarUrl: CALENDAR_SITE,
     people: PEOPLE, family: FAMILY,
     events: laneEvents(cal.byCal || {}, Object.fromEntries(lanes.map((r) => [r.uid, r.lane]))),
     calendars: { configured: cal.configured || 0, errors: cal.errors || [] },
