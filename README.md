@@ -1,6 +1,6 @@
 # Superscreen
 
-Turn a cheap digital photo frame (or any spare tablet or screen) into a family command center for the kitchen wall: everyone's calendar, shared shopping and to-do lists, the weather, a photo slideshow, a joke of the day, and a daily briefing written by your AI assistant.
+Turn a cheap digital photo frame (or any spare tablet or screen) into a family command center for the kitchen wall: everyone's calendar, shared shopping and to-do lists, the weather, a photo slideshow, the standings for your favourite teams, and a daily briefing written by your AI assistant.
 
 ![The Today screen, with a made-up family](docs/images/today.png)
 
@@ -18,7 +18,7 @@ It's a small web app with no build step: plain HTML, CSS and JavaScript on the f
 - **Photos:** after three idle minutes, the screen becomes a slideshow from a shared Google Photos album. Portraits are paired side by side, and "on this day" photos come up more often.
 - **AI inbox:** your assistant (ChatGPT, Claude, a script, anything that can send a web request) can post a daily digest and reminders to the screen. See [docs/ai-inbox.md](docs/ai-inbox.md).
 - **Birthdays and countdowns:** "🎂 Grandpa in 3 days" and "✈️ Beach trip in 12 days" under the date, plus a reminder card on the day.
-- **Joke of the day:** a kid-friendly joke, with the punchline behind a tap. It comes from a built-in list of 100, or is freshly written by Claude if you add an Anthropic API key.
+- **Team standings:** where your teams sit in their division or league (set in `TEAMS` in `lib/config.js`). MLB clubs use the MLB Stats API and football clubs use ESPN's table feed; no keys needed. In the off-season it shows last season's final table.
 - **Night mode:** from 9:30 PM to 6 AM, the screen dims to a clock and tomorrow's first event.
 - **Updates itself:** when you deploy a change, the screen on the wall reloads within two minutes.
 
@@ -60,7 +60,6 @@ The phone lists page is at `/lists?k=YOUR_FRAME_TOKEN`. Open it once on each pho
 | **Google Calendar** | Calendar settings → pick a calendar → **Integrate calendar** → copy the **Secret address in iCal format**. Paste it into the matching env var (e.g. `CAL_ALEX_PERSONAL`). Any iCal feed works (iCloud, Outlook, etc.). |
 | **Photos** | Make a shared album in Google Photos, create a link, and put it in `ALBUM_URL`. Add photos from anyone's phone. (This reads the public share page; it's unofficial and could break if Google changes things. The last good list is kept if it does.) |
 | **Todoist** (optional) | Set `TODOIST_TOKEN` (Settings → Integrations → Developer), plus `TODOIST_SHOPPING_PROJECT` and `TODOIST_TODO_PROJECT` (the project id is in the project's URL). Without these, the lists live in your database. |
-| **Fresh jokes** (optional) | `ANTHROPIC_API_KEY` from the [Claude Console](https://console.anthropic.com). Costs a fraction of a cent a day. |
 | **AI inbox** (optional) | `INBOX_TOKEN`: a second random key that can only post notes. See [docs/ai-inbox.md](docs/ai-inbox.md). |
 | **Birthdays** | Load them once with `curl` (below), or ask your AI assistant to do it. |
 
@@ -92,7 +91,7 @@ lib/lists.js        shopping/to-do, in Postgres or Todoist
 lib/photos.js       Google Photos shared album → image list
 lib/notes.js        AI inbox: digests and reminders
 lib/birthdays.js    birthdays → pills and reminder cards
-lib/joke.js         joke of the day (built-in list, or Claude)
+lib/standings.js    team standings (MLB Stats API, ESPN league tables)
 lib/db.js           Neon Postgres + a small cache table
 public/             the screen (index.html, frame.js, frame.css) and phone pages (lists, inbox)
 scripts/demo.mjs    the offline demo server

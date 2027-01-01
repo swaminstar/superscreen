@@ -3,7 +3,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { sql, cached, cacheGet, ensureSchema } from '../lib/db.js';
 import { loadCalendars, laneEvents, todayInTz } from '../lib/calendar.js';
 import { loadWeather } from '../lib/weather.js';
-import { jokeOfTheDay } from '../lib/joke.js';
+import { loadStandings } from '../lib/standings.js';
 import { loadAlbum } from '../lib/photos.js';
 import { postNote, activeNotes, dismissNote } from '../lib/notes.js';
 import { upcomingBirthdays, saveBirthdays, allBirthdays, deleteBirthday } from '../lib/birthdays.js';
@@ -37,10 +37,10 @@ const settle = async (p, fallback = null) => { try { return await p; } catch (er
 async function state() {
   const today = todayInTz();
   const birthdays = await settle(upcomingBirthdays(today), []);
-  const [cal, weather, joke, items, photos, lanes, notes] = await Promise.all([
+  const [cal, weather, standings, items, photos, lanes, notes] = await Promise.all([
     settle(cached('calendars', 10 * MIN, loadCalendars), { byCal: {}, errors: ['calendar unavailable'] }),
     settle(cached('weather', 15 * MIN, loadWeather)),
-    settle(jokeOfTheDay(today)),
+    settle(cached('standings', 30 * MIN, (prev) => loadStandings(today, prev))),
     settle(listItems(), []),
     process.env.ALBUM_URL ? settle(cached('photos', 6 * 60 * MIN, () => loadAlbum(process.env.ALBUM_URL)), []) : [],
     settle(sql`SELECT uid, lane FROM frame_lanes`, []),
@@ -52,7 +52,7 @@ async function state() {
     events: laneEvents(cal.byCal || {}, Object.fromEntries(lanes.map((r) => [r.uid, r.lane]))),
     calendars: { configured: cal.configured || 0, errors: cal.errors || [] },
     weather, items, usuals: USUALS, chores: CHORES, listsLive: useTodoist(),
-    joke: joke && { setup: joke.setup, punchline: joke.punchline, emoji: joke.emoji },
+    standings,
     countdowns: COUNTDOWNS.filter((c) => c.date >= today),
     photos, notes,
     birthdays: birthdays.map(({ name, date, in: n, turns }) => ({ name, date, in: n, turns })),
@@ -129,7 +129,7 @@ export default {
         return json({ birthdays: await allBirthdays() });
       }
       if (path === 'refresh' && request.method === 'POST') {
-        await sql`DELETE FROM frame_cache WHERE key IN ('calendars', 'weather', 'photos')`;
+        await sql`DELETE FROM frame_cache WHERE key IN ('calendars', 'weather', 'photos', 'standings')`;
         return json(await state());
       }
       if (path === 'debug') {

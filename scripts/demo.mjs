@@ -65,7 +65,11 @@ const state = () => ({
   version: 'dev', today: todayInTz(), tz: cfg.TZ, place: cfg.HOME.name, household: cfg.HOUSEHOLD, calendarUrl: cfg.CALENDAR_SITE,
   people: cfg.PEOPLE, family: cfg.FAMILY, events: laneEvents(byCal, lanes),
   calendars: { configured: 1, errors: [] }, weather, items, usuals: cfg.USUALS, chores: cfg.CHORES,
-  joke: { setup: 'What do you call a dinosaur that is sleeping?', punchline: 'A dino-snore!', emoji: '🦕' },
+  standings: { rows: [
+    { id: 'brewers', name: 'Brewers', sub: 'NL Central', rank: '2nd', stat: '86–76', final: true, season: 2026 },
+    { id: 'yankees', name: 'Yankees', sub: 'AL East', rank: '1st', stat: '94–68', final: true, season: 2026 },
+    { id: 'ipswich', name: 'ITFC', sub: 'Premier League', rank: '17th', stat: '12 pts' },
+  ] },
   countdowns: cfg.COUNTDOWNS.filter((c) => c.date >= todayInTz()), photos, notes,
   birthdays: [{ name: 'Grandpa', date: ymd(at(3, 0)), in: 3, turns: null }],
 });

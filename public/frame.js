@@ -11,7 +11,6 @@ const NIGHT = { from: 21.5, to: 6 }; // 9:30 PM – 6 AM
 let S = null;           // last /api/state
 let view = 'today';
 let lastTouch = Date.now();
-let jokeOpen = false;
 let nightPeek = 0;
 
 // ── time helpers ─────────────────────────────────────────
@@ -70,15 +69,17 @@ function renderWeather() {
   </div>`;
 }
 
-function renderJoke() {
-  const j = S.joke;
-  if (!j) return `<div class="joke"></div>`;
-  return `<button class="joke ${jokeOpen ? 'open' : ''}" data-act="joke">
-    <div class="label"><span>Joke of the day</span></div>
-    <div class="joke-q">${esc(j.setup)}</div>
-    <div class="joke-a">${jokeOpen ? esc(j.punchline) : 'Tap for the answer'}</div>
-    <div class="joke-emoji">${esc(j.emoji || '😄')}</div>
-  </button>`;
+function renderStandings() {
+  const st = S.standings;
+  if (!st) return `<div class="standings"><div class="label"><span>Standings</span></div><div class="st-empty">Standings are taking a nap.</div></div>`;
+  const final = st.rows.find((r) => r.final);
+  const row = (r) => r.missing
+    ? `<div class="st-row"><div class="st-team"><b>${esc(r.name)}</b></div><span class="st-rank num">–</span><span class="st-stat"></span></div>`
+    : `<div class="st-row"><div class="st-team"><b>${esc(r.name)}</b><span>${esc(r.sub)}</span></div><span class="st-rank num">${esc(r.rank)}</span><span class="st-stat num">${esc(r.stat)}</span></div>`;
+  return `<div class="standings">
+    <div class="label"><span>Standings</span>${final ? `<span>MLB ${esc(final.season)} final</span>` : ''}</div>
+    ${st.rows.map(row).join('')}
+  </div>`;
 }
 
 function renderNext() {
@@ -203,7 +204,7 @@ function fitDispatch() {
 
 function renderToday() {
   $('#view-today').innerHTML = `<div class="today">
-    ${renderClock()}${renderWeather()}${renderJoke()}
+    ${renderClock()}${renderWeather()}${renderStandings()}
     <div class="main">${renderNextRow()}${renderLanes()}</div>
     <div class="side">${renderList('shopping', 'Shopping')}${renderList('todo', 'To-do')}</div>
   </div>`;
@@ -488,12 +489,6 @@ document.addEventListener('click', async (ev) => {
     S.notes.reminders = S.notes.reminders.filter((r) => String(r.id) !== t.dataset.remDismiss);
     renderToday();
     try { S.notes = (await api('notes/dismiss', { method: 'POST', body: { id: Number(t.dataset.remDismiss) } })).notes; } catch {}
-    return;
-  }
-  if (t.dataset.act === 'joke') {
-    jokeOpen = !jokeOpen;
-    renderToday();
-    if (jokeOpen) { clearTimeout(renderJoke.t); renderJoke.t = setTimeout(() => { jokeOpen = false; if (view === 'today') renderToday(); }, 30000); }
     return;
   }
   if (t.dataset.add) return openAdd(t.dataset.add);
