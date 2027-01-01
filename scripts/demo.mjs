@@ -68,7 +68,7 @@ const state = () => ({
   standings: { rows: [
     { id: 'brewers', name: 'Brewers', sub: 'NL Central', rank: '2nd', stat: '86–76', final: true, season: 2026 },
     { id: 'yankees', name: 'Yankees', sub: 'AL East', rank: '1st', stat: '94–68', final: true, season: 2026 },
-    { id: 'ipswich', name: 'Ipswich Town', sub: 'Premier League', rank: '17th', stat: '12 pts' },
+    { id: 'ipswich', name: 'ITFC', sub: 'Premier League', rank: '17th', stat: '12 pts' },
   ] },
   countdowns: cfg.COUNTDOWNS.filter((c) => c.date >= todayInTz()), photos, notes,
   birthdays: [{ name: 'Grandpa', date: ymd(at(3, 0)), in: 3, turns: null }],
